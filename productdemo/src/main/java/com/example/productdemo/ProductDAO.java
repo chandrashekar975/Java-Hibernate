@@ -5,17 +5,23 @@ import java.util.List;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.hibernate.cfg.Configuration;
 
 public class ProductDAO {
 
     // Built once and reused for the whole application
-    private static final SessionFactory factory =
-            new Configuration().configure().buildSessionFactory();
+	private static final SessionFactory sessionFactory;
+	
+	static {
+		sessionFactory=Utility.getSessionFactory();
+	}
+	
+	private Session getSession() {
+		return sessionFactory.openSession();
+	}
 
     // CREATE
     public void saveProduct(Product product) {
-        Session session = factory.openSession();
+        Session session = getSession();
         Transaction tx = session.beginTransaction();
         session.persist(product);
         tx.commit();
@@ -24,7 +30,7 @@ public class ProductDAO {
 
     // READ ALL
     public List<Product> getAllProducts() {
-        Session session = factory.openSession();
+        Session session = getSession();
         List<Product> products =
                 session.createQuery("FROM Product", Product.class).list();
         session.close();
@@ -34,7 +40,7 @@ public class ProductDAO {
     // READ ONE (used by update)
    // @SuppressWarnings("removal")
 	public Product getProduct(int id) {
-        Session session = factory.openSession();
+        Session session = getSession();
         Product product = session.find(Product.class, id);
         session.close();
         return product;
@@ -42,7 +48,7 @@ public class ProductDAO {
 
     // UPDATE
     public void updateProduct(Product product) {
-        Session session = factory.openSession();
+        Session session = getSession();
         Transaction tx = session.beginTransaction();
         session.merge(product);
         tx.commit();
@@ -52,7 +58,7 @@ public class ProductDAO {
     // DELETE
    // @SuppressWarnings("removal")
     public void deleteProduct(int id) {
-        Session session = factory.openSession();
+        Session session = getSession();
         Transaction tx = session.beginTransaction();
         Product product = session.find(Product.class, id);
         if (product != null) {
